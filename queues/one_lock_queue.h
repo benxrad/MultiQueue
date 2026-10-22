@@ -21,14 +21,15 @@ public:
     OneLockQueue() : my_allocator_()
     {
         std::cout << "Using OneLockQueue\n";
+        std::mutex sharedLock;
+        static long capacity;
+        long size;
+        Node<T>* head;
+        Node<T>* tail;
     }
     //what we need
     // we need a shared lock
-    public:std::mutex sharedLock;
-    public:static long capacity;
-    public:long size;
-    public:Node<T>* head;
-    public:Node<T>* tail;
+
     
 
     //----------------------
