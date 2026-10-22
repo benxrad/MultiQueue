@@ -9,6 +9,7 @@
 template <class T>
 class Node
 {
+    public:
     T value;
     Node<T>* next;
 };
@@ -17,15 +18,15 @@ template <class T>
 class OneLockQueue
 {
     CustomAllocator my_allocator_;
+    std::mutex sharedLock;
+    long capacity = 0;
+    long size = 0;
+    Node<T>* head = nullptr;
+    Node<T>* tail = nullptr;
 public:
     OneLockQueue() : my_allocator_()
     {
         std::cout << "Using OneLockQueue\n";
-        std::mutex sharedLock;
-        static long capacity;
-        long size;
-        Node<T>* head;
-        Node<T>* tail;
     }
     //what we need
     // we need a shared lock
@@ -39,7 +40,6 @@ public:
         // Initialize the queue head or tail here
         // head and tail point to dummy node:
         Node<T>* dummy = (Node<T>*)my_allocator_.newNode();
-        dummy->value = -1;
         dummy->next = nullptr;
         head = dummy;
         tail=dummy;
@@ -68,18 +68,17 @@ public:
 
     bool dequeue(T *value)
     {
-
+        std::lock_guard<std::mutex> lock(sharedLock);
         Node<T>* oldHead = head;
         Node<T>* newHead = head->next;
         
         if(newHead == nullptr){
             return false;
         }
-
-        sharedLock.lock();
+        *value = newHead->value;
         head = newHead;
+        --size;
         my_allocator_.freeNode(oldHead);
-        sharedLock.unlock();
         return true;
     }
 
