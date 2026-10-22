@@ -1,0 +1,1 @@
+/scratch/assignment3/inputs/generate_test_input --nValues 1000 --outputFile "rand_1000"
