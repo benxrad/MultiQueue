@@ -1,0 +1,19 @@
+g++ -std=c++14 -march=native -pthread -O3  -DTWO_LOCK_QUEUE driver_throughput.cpp -Llib -lalloc431 -lpthread -o two_lock_queue_throughput
+Using TwoLockQueue
+Pre-allocate with 100000000 elements
+Using Allocator
+Allocating objects of size : 16
+n_producers = 2
+n_consumers = 2
+Producer data
+thread_id, produced, total_time
+0, 3977353, 4.99996
+1, 3766717, 5.00014
+Consumer data
+thread_id, consumed, failed, total_time
+0, 3774019, 18866704, 5.0001
+1, 3970022, 19245595, 5.00007
+Total produced = 7744070
+Total consumed = 7744041
+Total failed = 38112299
+Total throughput = 3097622
