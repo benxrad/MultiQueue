@@ -24,11 +24,11 @@ public:
     }
     //what we need
     // we need a shared lock
-    std::mutex sharedLock;
-    static long capacity;
-    long size;
-    Node<T>* head;
-    Node<T>* tail;
+    public:std::mutex sharedLock;
+    public:static long capacity;
+    public:long size;
+    public:Node<T>* head;
+    public:Node<T>* tail;
     
 
     //----------------------
