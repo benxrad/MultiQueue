@@ -25,7 +25,6 @@ class TwoLockQueue
     long size = 0;
     Node<T>* head = nullptr;
     Node<T>* tail = nullptr;
-    CustomAllocator my_allocator_;
 
 public:
     TwoLockQueue() : my_allocator_()
