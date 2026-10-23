@@ -57,7 +57,6 @@ public:
         Node<T>* oldTail = tail;
         oldTail->next = node;
         tail = node;
-        size++;
 
     }
 
@@ -72,7 +71,6 @@ public:
         }
         *value = newHead->value;
         head = newHead;
-        --size;
         my_allocator_.freeNode(oldHead);
         return true;
     
