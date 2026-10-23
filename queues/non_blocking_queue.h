@@ -79,7 +79,7 @@ public:
         std::cout << "Using Allocator\n";
         my_allocator_.initialize(t_my_allocator_size, sizeof(Node<T>));
         Node<T> *dummy = (Node<T> *)my_allocator_.newNode();
-        dummy->next.ptr = null; // set dummy->next.ptr to null
+        dummy->next.ptr = nullptr; // set dummy->next.ptr to null
         // set qhead and qtail to dummy node
         qhead = make_pointer((Node<T> *)dummy, 0);
         qtail = qhead;
@@ -115,10 +115,10 @@ public:
             tailNext = tail.address()->next; // tailNext points to the next
 
             LFENCE;
-            if (tail == qtail)
+            if (tail.address() == qtail.address())
             {
                 // tail is still equal to qtail, we can proceed
-                if (tailNext.ptr == null)
+                if (tailNext.ptr == nullptr)
                 { // whenever .ptr == null, null
                     // tailNext is null so tail is at the end of queue
                     //  we can proceed with connecting the node
@@ -130,7 +130,7 @@ public:
                 {
                     // tail->next is not null --> try swinging the qtail forward
                     // CAS(&q_tail, tail, <next.address(), tail.count()+1>)
-                    CAS(&q_tail, tail, make_pointer(tailNext.address(), tail.count() + 1));
+                    CAS(&qtail, tail, make_pointer(tailNext.address(), tail.count() + 1));
                 }
             }
         }
@@ -140,12 +140,6 @@ public:
     bool dequeue(T *value)
     {
 
-        head = q_head
-            LFENCE;
-        tail = q_tail
-            LFENCE;
-        next = head.address()->next
-            LFENCE;
 
         pointer_t<Node<T>> head;
         pointer_t<Node<T>> tail;
@@ -172,7 +166,7 @@ public:
                     else
                     {
                         // tail->next is not null, swing tail forward
-                        CAS(&q_tail, tail, make_pointer(nextHead.address(), tail.count() + 1));
+                        CAS(&qtail, tail, make_pointer(nextHead.address(), tail.count() + 1));
                     }
                 }
                 else
@@ -180,12 +174,12 @@ public:
                     // head != tail
                     //  then we'd just need to move qhead to nextHead
                     *value = nextHead.address()->value;
-                    CAS(&q_head, head, make_pointer(nextHead.address(), head.count() + 1));
+                    CAS(&qhead, head, make_pointer(nextHead.address(), head.count() + 1));
                 }
             }
         }
         // clean the removed node "head"
-        my_allocator.freeNode(head.address());
+        my_allocator_.freeNode(head.address());
         return true;
     }
 
