@@ -151,9 +151,9 @@ public:
             LFENCE;
             tail = qtail;
             LFENCE;
-            next = head.address()->next;
+            nextHead = head.address()->next;
 
-            if (head == qhead)
+            if (head.address() == qhead.address())
             {
                 if (head.address() == tail.address())
                 {
