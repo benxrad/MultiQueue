@@ -173,6 +173,7 @@ public:
                     // head != tail
                     //  then we'd just need to move qhead to nextHead
                     *value = nextHead.address()->value;
+                    SFENCE;
                     CAS(&qhead, head, make_pointer(nextHead.address(), head.count() + 1));
                     break;
                 }
