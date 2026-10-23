@@ -152,7 +152,7 @@ public:
             tail = qtail;
             LFENCE;
             nextHead = head.address()->next;
-
+            LFENCE;
             if (head.ptr == qhead.ptr)
             {
                 if (head.address() == tail.address())
@@ -174,8 +174,9 @@ public:
                     //  then we'd just need to move qhead to nextHead
                     *value = nextHead.address()->value;
                     SFENCE;
-                    CAS(&qhead, head, make_pointer(nextHead.address(), head.count() + 1));
-                    break;
+                    if(CAS(&qhead, head, make_pointer(nextHead.address(), head.count() + 1)))
+                    {break;}
+
                 }
             }
         }
