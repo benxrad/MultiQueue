@@ -3,3 +3,6 @@
 
 # Ada Library Information
 *.ali
+
+./non_blocking_queue_correctness
+./non_blocking_queue_throughput
