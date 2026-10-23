@@ -163,11 +163,10 @@ public:
                         // head and tail are equal and tail->next is null
                         return false;
                     }
-                    else
-                    {
+                    
                         // tail->next is not null, swing tail forward
                         CAS(&qtail, tail, make_pointer(nextHead.address(), tail.count() + 1));
-                    }
+                    
                 }
                 else
                 {
@@ -175,6 +174,7 @@ public:
                     //  then we'd just need to move qhead to nextHead
                     *value = nextHead.address()->value;
                     CAS(&qhead, head, make_pointer(nextHead.address(), head.count() + 1));
+                    break;
                 }
             }
         }
