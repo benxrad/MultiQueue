@@ -115,7 +115,7 @@ public:
             tailNext = tail.address()->next; // tailNext points to the next
 
             LFENCE;
-            if (tail.address() == qtail.address())
+            if (tail.ptr == qtail.ptr)
             {
                 // tail is still equal to qtail, we can proceed
                 if (tailNext.ptr == nullptr)
@@ -153,7 +153,7 @@ public:
             LFENCE;
             nextHead = head.address()->next;
 
-            if (head.address() == qhead.address())
+            if (head.ptr == qhead.ptr)
             {
                 if (head.address() == tail.address())
                 {
