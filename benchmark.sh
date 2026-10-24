@@ -8,9 +8,9 @@ labels=("one_lock" "two_lock" "non_blocing")
 counts=(1 2 4)
 
 # Number of attempts per test
-ATTEMPTS=10
-SECONDS=5
-INIT_ALLOC=1000000
+ATTEMPTS=3
+SECONDS=1
+INIT_ALLOC=100000000
 
 for m_idx in "${!methods[@]}"; do
     executable="./${methods[$m_idx]}"
