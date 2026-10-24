@@ -18,5 +18,4 @@ echo ------------ free lock stack corr
 
 
 echo ------------ free lock stack throu
-make one_lock_stack_throughput
 ./lock_free_stack_throughput --n_producers 4 --n_consumers 4 --seconds 5 --init_allocator 100000000
