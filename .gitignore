@@ -6,3 +6,10 @@
 
 ./non_blocking_queue_correctness
 ./non_blocking_queue_throughput
+
+
+./one_lock_stack_correctness
+./one_lock_stack_throughput
+
+./lock_free_stack_correctness
+./lock_free_stack_throughput
