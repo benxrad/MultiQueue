@@ -6,7 +6,7 @@
 
 ./non_blocking_queue_correctness
 ./non_blocking_queue_throughput
-
+final/
 
 ./one_lock_stack_correctness
 ./one_lock_stack_throughput
