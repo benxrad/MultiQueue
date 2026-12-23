@@ -73,3 +73,102 @@ Remove compiled binaries and temporary object files:
 ```bash
 make clean
 ```
+
+# Performance Benchmarks & Statistics
+
+Throughput benchmarks and concurrency analysis for the five concurrent data structures evaluated in this project.
+
+## Experimental Setup
+
+* **Runs:** Average of **10 runs** per configuration to account for variance.
+
+* **Duration:** 5 seconds per run.
+
+* **Pre-allocation:** $10^8$ nodes pre-allocated via `CustomAllocator` to eliminate OS allocation/deallocation noise.
+
+* **CPU Affinity:** 1 dedicated CPU per producer/consumer thread (e.g., 4 producers + 4 consumers = 8 CPUs).
+
+## 1. Queue Throughput Comparison (4 Producers / 4 Consumers)
+
+With 8 total threads competing on the queue, the **Non-Blocking (Michael-Scott) Queue** achieved the highest throughput, followed by the **Two-Lock Queue**, with the **One-Lock Queue** experiencing the lowest throughput due to single-mutex contention.
+
+| Queue Implementation | Average Throughput (ops/sec) | Relative to One-Lock | 
+| ----- | ----- | ----- | 
+| **One-Lock Queue** | 3,173,948.60 | 1.00x | 
+| **Two-Lock Queue** | 3,354,498.10 | \~1.06x (+5.7%) | 
+| **Non-Blocking Queue** | 3,476,554.30 | \~1.10x (+9.5%) | 
+
+```mermaid
+xychart-beta
+    title "Average Queue Throughput (4P / 4C)"
+    x-axis ["One-Lock", "Two-Lock", "Non-Blocking"]
+    y-axis "Throughput (Million ops/sec)" 2.8 --> 3.7
+    bar [3.17, 3.35, 3.48]
+```
+
+### Key Observations
+
+* **One-Lock Queue:** Lowest throughput because all producer and consumer threads contend for a single mutex; only one thread can access the queue at a time.
+
+* **Two-Lock Queue:** Improves concurrency by allowing one enqueue and one dequeue to proceed simultaneously, though contention remains among threads of the same type.
+
+* **Non-Blocking Queue:** Avoids lock overhead entirely; failed `CAS` operations immediately retry instead of blocking threads.
+
+## 2. Queue Scalability Across Thread Configurations
+
+Measuring 10-run averages across **1P/1C (2 threads)**, **2P/2C (4 threads)**, and **4P/4C (8 threads)** shows an overall **negative scalability trend** as contention increases with higher thread counts. *(Values for 1P/1C and 2P/2C are approximated from the report's line graph.)*
+
+| Configuration | One-Lock Queue (ops/sec) | Two-Lock Queue (ops/sec) | Non-Blocking Queue (ops/sec) | 
+| ----- | ----- | ----- | ----- | 
+| **1P / 1C (2 threads)** | \~4.0M | \~9.8M | \~6.8M | 
+| **2P / 2C (4 threads)** | \~4.0M | \~2.1M | \~4.8M | 
+| **4P / 4C (8 threads)** | 3.17M | 3.35M | 3.48M | 
+
+```mermaid
+xychart-beta
+    title "Queue Scalability by Thread Configuration (1-Lock, 2-Lock, Non-Blocking)"
+    x-axis ["1P / 1C", "2P / 2C", "4P / 4C"]
+    y-axis "Throughput (Million ops/sec)" 0 --> 11
+    line [4.0, 4.0, 3.17]
+    line [9.8, 2.1, 3.35]
+    line [6.8, 4.8, 3.48]
+```
+
+> **Legend:** Series 1 = One-Lock Queue | Series 2 = Two-Lock Queue | Series 3 = Non-Blocking Queue
+
+### Scalability Takeaways
+
+* At low contention (**1P/1C**), the **Two-Lock Queue** peaks near **9.8M ops/sec** because the single producer and single consumer never block each other.
+
+* As thread count grows (**2P/2C** and **4P/4C**), contention degrades throughput across all implementations.
+
+* Under the heaviest tested contention (**4P/4C**), the **Non-Blocking Queue** outperforms both lock-based implementations due to the absence of mutex overhead.
+
+## 3. Stack Throughput Comparison (4 Producers / 4 Consumers)
+
+With 8 total threads, the **Lock-Free Stack** dramatically outperformed the **Single-Lock Stack**, delivering nearly **3x** the throughput.
+
+| Stack Implementation | Average Throughput (ops/sec) | Relative to Single-Lock | 
+| ----- | ----- | ----- | 
+| **Single-Lock Stack** | 2,883,757 | 1.00x | 
+| **Lock-Free Stack** | 8,163,235 | \~2.83x (+183.1%) | 
+
+```mermaid
+xychart-beta
+    title "Average Stack Throughput (4P / 4C)"
+    x-axis ["Single-Lock Stack", "Lock-Free Stack"]
+    y-axis "Throughput (Million ops/sec)" 0 --> 9
+    bar [2.88, 8.16]
+```
+
+### Key Observations
+
+* **Single-Lock Stack:** Serializes every `push` and `pop` behind a single mutex guarding the `top` pointer, causing high contention and thread wait times.
+
+* **Lock-Free Stack:** Uses atomic loads, stores, and `CAS` directly on the `top` pointer without locking overhead.
+
+## 4. Correctness & Progress Guarantees Summary
+
+* **Tail-Advancing (`ELabel` / `DLabel` in Non-Blocking Queue):** Because `q_tail` can temporarily lag behind the true last node, both `enqueue` and `dequeue` must help swing `q_tail` forward. Removing either breaks the **lock-free** progress guarantee by allowing threads to loop indefinitely when encountering a lagging tail.
+
+* **ABA Prevention:** Both the Non-Blocking Queue and Lock-Free Stack rely on `CAS` operations, which are vulnerable to the **ABA problem** if a thread is preempted and a memory address is reused. Co-locating a **16-bit version counter/tag** with the pointer inside a 64-bit word resolves this issue by ensuring `CAS` detects structural changes even when the raw address matches.
